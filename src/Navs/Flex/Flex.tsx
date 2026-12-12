@@ -1,28 +1,32 @@
 import React from "react";
-import { align } from "../../types";
-
+import { sharedBeerCSSProps, splitBeerProps } from "../../beerSharedProps";
 
 /**
- * @deprecated FlexProps is deprecated and will be removed in a future release.
+ * @deprecated Use `<Box direction="row" | "column">` instead.
  */
-export interface FlexProps extends React.HTMLAttributes<HTMLElement> {
-    align?: align,
-    directions?: "horizontal" | "vertical"
-    // className?: string
+export interface FlexProps
+    extends Omit<React.HTMLAttributes<HTMLElement>, keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
+    directions?: "row" | "column" | "horizontal" | "vertical";
 }
 
 /**
- * @deprecated Flex is deprecated and will be removed in a future release.
+ * @deprecated Use `<Box direction="row" | "column">` instead.
  */
 export const Flex = ({
-    align = "left-align",
-    directions = "horizontal",
-    className,
+    align = "left",
+    directions = "row",
+    direction,
+    flexDirection,
     ...props
 }: FlexProps) => {
-    return <nav className={`${align} ${directions} ${className}`} {...props}>
+    const { beerClassName, restProps } = splitBeerProps({
+        ...props,
+        align,
+        direction: direction ?? flexDirection ?? directions,
+    });
 
-    </nav>
+    return <nav className={beerClassName} {...restProps} />;
 };
 
 export default Flex;

@@ -1,19 +1,22 @@
 import React from "react";
-import { space } from "../types";
+import { sharedBeerCSSProps, splitBeerProps } from "../beerSharedProps";
 
+export type SpaceSize = boolean | "no" | "tiny" | "small" | "medium" | "large" | "extra";
 
-export interface SpaceProps extends React.HTMLAttributes<HTMLElement> {
-    size?: space
+export interface SpaceProps
+    extends Omit<React.HTMLAttributes<HTMLElement>, keyof sharedBeerCSSProps | "size">,
+        Omit<sharedBeerCSSProps, "space"> {
+    size?: SpaceSize;
+    space?: sharedBeerCSSProps["space"];
 }
 
+export const Space = ({ size = true, space, ...props }: SpaceProps) => {
+    const { beerClassName, restProps } = splitBeerProps({
+        ...props,
+        space: space ?? size,
+    });
 
-export const Space = ({
-    size = "space",
-    ...props
-}: SpaceProps) => {
-    return <div className={size} {...props}>
-
-    </div>
+    return <div className={beerClassName} {...restProps} />;
 };
 
 export default Space;

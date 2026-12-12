@@ -1,28 +1,37 @@
 import React from "react";
-import { size } from "../types";
+import { sharedBeerCSSProps, splitBeerProps } from "../beerSharedProps";
 
-
-export interface ProgressProps extends React.HTMLAttributes<HTMLProgressElement> {
-    indeterminate?: boolean,
-    wavy?: boolean,
-    circle?: boolean
+export interface ProgressProps
+    extends Omit<React.ProgressHTMLAttributes<HTMLProgressElement>, keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
+    indeterminate?: boolean;
+    wavy?: boolean;
+    circle?: boolean;
+    /** BeerCSS `.max` variant (fills parent container). */
+    full?: boolean;
 }
 
-
 export const Progress = ({
-    children,
     indeterminate,
     wavy,
-    circle,
+    circle = false,
+    full = false,
     ...props
 }: ProgressProps) => {
-    if (indeterminate == undefined) {
-        indeterminate = true
-    }
-    if (circle == undefined) {
-        circle = true
-    }
-    return <progress className={`${indeterminate && "indeterminate"} ${circle && "circle"} ${wavy && "wavy"}`} {...props}></progress>
+    const isIndeterminate = indeterminate ?? props.value === undefined;
+    const { beerClassName, restProps } = splitBeerProps(props);
+
+    const classes = [
+        isIndeterminate ? "indeterminate" : undefined,
+        circle ? "circle" : undefined,
+        wavy ? "wavy" : undefined,
+        full ? "max" : undefined,
+        beerClassName,
+    ]
+        .filter(Boolean)
+        .join(" ") || undefined;
+
+    return <progress className={classes} {...restProps} />;
 };
 
 export default Progress;

@@ -1,11 +1,13 @@
 import React, { type HTMLAttributes } from "react";
-import { Flex } from "../Navs/Flex/Flex"
-
+import { Flex } from "../Navs/Flex/Flex";
+import { sharedBeerCSSProps, splitBeerProps } from "../beerSharedProps";
 
 /**
  * @deprecated Just make your own with a Card, a nav and a `StyledIcon` component.
  */
-export interface IconCardProps extends HTMLAttributes<HTMLElement> {
+export interface IconCardProps
+    extends Omit<HTMLAttributes<HTMLElement>, keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
     icon: string;
     text: string;
 }
@@ -16,16 +18,18 @@ export interface IconCardProps extends HTMLAttributes<HTMLElement> {
 export function IconCard({
     icon,
     text,
-    className = "",
     ...props
 }: IconCardProps) {
+    const { beerClassName, restProps } = splitBeerProps(props);
+    const classes = ["no-padding", "border", "center-align", beerClassName]
+        .filter(Boolean)
+        .join(" ");
+
     return (
-        <article className={`no-padding border center-align ${className}`} {...props}>
+        <article className={classes} {...restProps}>
             <div className="padding">
-                <Flex align="center-align" className="primary-container small-padding min square">
-                    <i className="extra fill">
-                        {icon}
-                    </i>
+                <Flex align="center" className="primary-container small-padding min square">
+                    <i className="extra fill">{icon}</i>
                 </Flex>
 
                 <h3>{text}</h3>

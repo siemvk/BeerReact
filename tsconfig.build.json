@@ -13,6 +13,7 @@
     ],
     "exclude": [
         "**/*.stories.tsx",
+        "src/storybookTypes.ts",
         "example",
         ".storybook"
     ]

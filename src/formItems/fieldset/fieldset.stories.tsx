@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { sb_size } from "../../types";
+import { sb_size } from "../../storybookTypes";
 import Fieldset from "./fieldset";
 
 const meta: Meta = {

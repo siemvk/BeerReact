@@ -1,65 +1,83 @@
 import React, { HTMLAttributes, useState } from "react";
-import { align } from "../../types";
+import { sharedBeerCSSProps, splitBeerProps } from "../../beerSharedProps";
 import TextAndIcon from "../../helpers/textAndIcon";
+import { NavItemAnchor, type navItem } from "../NavItemLink";
 
-export type navItem = {
-    icon?: string;
-    text?: string;
-    onClick?: (arg0: navItem) => void;
-    id: string;
-};
+export type { navItem };
 
-export interface Tabs extends HTMLAttributes<HTMLElement> {
+export interface TabsProps
+    extends Omit<HTMLAttributes<HTMLElement>, "onChange" | "onSelect" | keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
     selectedId?: string;
     items: navItem[];
     initialSelected?: string;
     autoUpdateSelected?: boolean;
     hideOnMobile?: boolean;
-    align?: align | "default";
     min?: boolean;
-    vertical?: boolean
+    vertical?: boolean;
+    onSelect?: (id: string, item: navItem) => void;
+    onChange?: (id: string, item: navItem) => void;
 }
 
+export interface Tabs extends TabsProps {}
+
 export const Tabs = ({
-    children,
     selectedId,
     initialSelected,
     autoUpdateSelected = true,
     items = [],
-    className = "",
     hideOnMobile = false,
-    align,
     min = false,
     vertical = false,
+    direction,
+    flexDirection,
+    onSelect,
+    onChange,
     ...props
-}: Tabs) => {
+}: TabsProps) => {
     const [internalSelected, setInternalSelected] = useState<string>(
         initialSelected || (items.length > 0 ? items[0].id : "")
     );
 
     const activeId = selectedId !== undefined ? selectedId : internalSelected;
 
+    const { beerClassName, restProps } = splitBeerProps({
+        ...props,
+        direction: direction ?? flexDirection ?? (vertical ? "vertical" : undefined),
+    });
+
+    const classes = [
+        "tabs",
+        "no-scroll",
+        hideOnMobile ? "m l" : "",
+        min ? "min" : "max",
+        beerClassName,
+    ]
+        .filter(Boolean)
+        .join(" ");
+
+    const handleActivate = (item: navItem) => {
+        if (autoUpdateSelected) {
+            setInternalSelected(item.id);
+        }
+        item.onClick?.(item);
+        onSelect?.(item.id, item);
+        onChange?.(item.id, item);
+    };
+
     return (
-        <div className={`tabs no-scroll ${hideOnMobile ? "m l" : ""} ${min ? "min" : "max"} ${vertical ? "vertical" : ""} ${className}`.trim()} {...props}>
+        <div className={classes} {...restProps}>
             {items.map((v) => {
                 const isActive = activeId === v.id;
                 return (
-                    <a
+                    <NavItemAnchor
                         key={v.id}
-                        onClick={() => {
-                            if (autoUpdateSelected) {
-                                setInternalSelected(v.id);
-                            }
-                            if (v.onClick) {
-                                v.onClick(v);
-                            }
-                        }}
-                        className={isActive ? "active" : ""}
+                        item={v}
+                        onActivate={handleActivate}
+                        className={isActive ? "active" : undefined}
                     >
-                        <TextAndIcon icon={v.icon}>
-                            {v.text}
-                        </TextAndIcon>
-                    </a>
+                        <TextAndIcon icon={v.icon}>{v.text}</TextAndIcon>
+                    </NavItemAnchor>
                 );
             })}
         </div>

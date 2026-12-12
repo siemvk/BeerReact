@@ -1,15 +1,14 @@
-import React, { ButtonHTMLAttributes, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { size } from "../types";
 import { Button, ButtonProps } from "../Button/Button";
-import menuHelper from "../helpers/menu";
 import Tooltip, { TooltipProps } from "../helpers/tooltip";
 
-export interface SplitButtonProps extends Omit<ButtonProps, "roundig"> {
-  icon?: string,
-  size?: size,
-  responsive?: boolean,
-  menu: React.ReactElement<React.HTMLAttributes<HTMLElement>, "menu">,
-  buttonTooltip?: React.ReactElement<TooltipProps, typeof Tooltip>;
+export interface SplitButtonProps extends Omit<ButtonProps, "round"> {
+  icon?: string;
+  size?: size;
+  responsive?: boolean;
+  menu: React.ReactElement<React.HTMLAttributes<HTMLElement> & { open?: boolean }>;
+  tooltip?: React.ReactElement<TooltipProps, typeof Tooltip>;
 }
 
 export const SplitButton = ({
@@ -18,41 +17,80 @@ export const SplitButton = ({
   size,
   responsive,
   menu,
-  buttonTooltip,
+  tooltip,
   ...props
 }: SplitButtonProps) => {
-  let extraArgs = ""
-  if (responsive) {
-    extraArgs = extraArgs + " responsive "
-  }
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const existingMenuClass = menu.props.className ?? "";
+  const mergedMenuClass = [existingMenuClass, open ? "active" : undefined]
+    .filter(Boolean)
+    .join(" ");
+
+  const renderedMenu = React.cloneElement(menu, {
+    className: mergedMenuClass || undefined,
+    onClick: (e: React.MouseEvent<HTMLElement>) => {
+      menu.props.onClick?.(e);
+      setOpen(false);
+    },
+  });
+
   return (
-    <div>
+    <div ref={containerRef}>
       <nav className="group split">
         <Button
           size={size}
-          // advancedClasses={["left-round"]}
-          rounding="left-round"
+          round="left"
           responsive={responsive}
-          FAB={false}
+          fab={false}
           icon={icon}
-          buttonTooltip={buttonTooltip}
+          tooltip={tooltip}
           {...props}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            props.onClick?.(e); // Does NOT touch the menu
+            props.onClick?.(e);
           }}
         >
           {children}
         </Button>
         <div>
-          <Button icon="keyboard_arrow_down" shape="square" rounding="right-round" onClick={() => { setOpen(true) }} />
-          {menu}
+          <Button
+            type="button"
+            icon="keyboard_arrow_down"
+            shape="square"
+            round="right"
+            aria-expanded={open}
+            onClick={() => setOpen((prev) => !prev)}
+          />
+          {renderedMenu}
         </div>
-      </nav >
+      </nav>
     </div>
   );
 };
-export { Button };
 
+export { Button };

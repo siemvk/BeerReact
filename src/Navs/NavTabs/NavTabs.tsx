@@ -1,28 +1,29 @@
 import React, { HTMLAttributes, useState } from "react";
+import { sharedBeerCSSProps, splitBeerProps } from "../../beerSharedProps";
+import { NavItemAnchor, type navItem } from "../NavItemLink";
 
-export type navItem = {
-    icon: string;
-    text: string;
-    onClick?: (arg0: navItem) => void;
-    id: string;
-};
+export type { navItem };
 
-export interface NavTabsProps extends HTMLAttributes<HTMLElement> {
+export interface NavTabsProps
+    extends Omit<HTMLAttributes<HTMLElement>, "onChange" | "onSelect" | keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
     selectedId?: string;
     items: navItem[];
     initialSelected?: string;
     autoUpdateSelected?: boolean;
-    hideOnMobile?: boolean
+    hideOnMobile?: boolean;
+    onSelect?: (id: string, item: navItem) => void;
+    onChange?: (id: string, item: navItem) => void;
 }
 
 export const NavTabs = ({
-    children,
     selectedId,
     initialSelected,
     autoUpdateSelected = true,
     items = [],
-    className = "",
     hideOnMobile = false,
+    onSelect,
+    onChange,
     ...props
 }: NavTabsProps) => {
     const [internalSelected, setInternalSelected] = useState<string>(
@@ -30,27 +31,35 @@ export const NavTabs = ({
     );
 
     const activeId = selectedId !== undefined ? selectedId : internalSelected;
+    const { beerClassName, restProps } = splitBeerProps(props);
+
+    const classes = ["tabbed", "no-scroll", hideOnMobile ? "m l" : "", beerClassName]
+        .filter(Boolean)
+        .join(" ");
+
+    const handleActivate = (item: navItem) => {
+        if (autoUpdateSelected) {
+            setInternalSelected(item.id);
+        }
+        item.onClick?.(item);
+        onSelect?.(item.id, item);
+        onChange?.(item.id, item);
+    };
 
     return (
-        <nav className={`tabbed no-scroll ${hideOnMobile ? "m l" : ""} ${className}`.trim()} {...props}>
+        <nav className={classes} {...restProps}>
             {items.map((v) => {
                 const isActive = activeId === v.id;
                 return (
-                    <a
+                    <NavItemAnchor
                         key={v.id}
-                        onClick={() => {
-                            if (autoUpdateSelected) {
-                                setInternalSelected(v.id);
-                            }
-                            if (v.onClick) {
-                                v.onClick(v);
-                            }
-                        }}
-                        className={isActive ? "active" : ""}
+                        item={v}
+                        onActivate={handleActivate}
+                        className={isActive ? "active" : undefined}
                     >
-                        <i>{v.icon}</i>
-                        <div>{v.text}</div>
-                    </a>
+                        {v.icon && <i>{v.icon}</i>}
+                        {v.text && <div>{v.text}</div>}
+                    </NavItemAnchor>
                 );
             })}
         </nav>

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import React from "react";
 import { Card } from "./card";
 import { Button } from "../Button/Button";
-import { sb_align, sb_padding } from "../types";
+import { sb_align, sb_padding } from "../storybookTypes";
 
 const meta: Meta<typeof Card> = {
     title: "M3/Card",
@@ -28,7 +28,7 @@ type Story = StoryObj<typeof Card>;
 
 export const Default: Story = {
     args: {
-        padding: "padding",
+        padding: true,
         children: (
             <>
                 <h5>Kaart Titel</h5>
@@ -46,7 +46,7 @@ export const Default: Story = {
 
 export const WithImage: Story = {
     args: {
-        padding: "no-padding",
+        padding: "no",
         children: (
             <>
                 <img

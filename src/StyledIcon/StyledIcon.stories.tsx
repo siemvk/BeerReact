@@ -17,8 +17,12 @@ const meta: Meta<typeof StyledIcon> = {
         },
         shape: {
             control: "select",
-            options: ["square", "round", "square round"],
+            options: ["square", "circle"],
             description: "Shape of the icon container",
+        },
+        round: {
+            control: "boolean",
+            description: "Combineer met shape='square' voor afgeronde hoeken",
         },
     },
     args: {

@@ -1,25 +1,29 @@
 import React from "react";
-import { size } from "../../types";
-import TextAndIcon from "../../helpers/textAndIcon";
+import { sharedBeerCSSProps, splitBeerProps } from "../../beerSharedProps";
 
-
-export interface SwitchProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
-    icon?: string
+export interface SwitchProps
+    extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
+    icon?: string;
 }
 
+export const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(function Switch(
+    { icon = undefined, children, ...props },
+    ref
+) {
+    const { beerClassName, restProps } = splitBeerProps(props);
+    const classes = ["switch", icon !== undefined ? "icon" : undefined, beerClassName]
+        .filter(Boolean)
+        .join(" ");
 
-export const Switch = ({
-    icon = undefined,
-    children,
-    ...props
-}: SwitchProps) => {
-    return <label className={`switch ${icon !== undefined && "icon"}`}>
-        <input type="checkbox" {...props} />
-        <span>
-            <i>{icon}</i>
-        </span>
-    </label>
-
-};
+    return (
+        <label className={classes}>
+            <input ref={ref} type="checkbox" {...restProps} />
+            <span>
+                <i>{icon}</i>
+            </span>
+        </label>
+    );
+});
 
 export default Switch;

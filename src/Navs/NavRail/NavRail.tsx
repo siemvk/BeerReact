@@ -1,46 +1,47 @@
-import React, { HTMLAttributes, useState, useMemo } from "react";
-import { pos } from "../../types";
+import React, { HTMLAttributes, useState } from "react";
+import { sharedBeerCSSProps, splitBeerProps } from "../../beerSharedProps";
+import { NavItemAnchor, type navItem } from "../NavItemLink";
 
-export type navItem = {
-    icon: string;
-    text: string;
-    onClick?: (arg0: navItem) => void;
-    id: string;
-};
+export type { navItem };
 
-export interface NavRailProps extends HTMLAttributes<HTMLElement> {
-    InitialMenuOpen?: boolean;
-    pos?: "left" | "right";
+export interface NavRailProps
+    extends Omit<HTMLAttributes<HTMLElement>, "onChange" | "onSelect" | keyof sharedBeerCSSProps>,
+        Omit<sharedBeerCSSProps, "position"> {
+    initialMenuOpen?: boolean;
+    position?: "left" | "right";
     allowSizeChange?: boolean;
     selectedId?: string;
     bigButton?: navItem;
     items: navItem[];
     initialSelected?: string;
     autoUpdateSelected?: boolean;
-    dontHideOnMobile?: boolean;
+    hideOnMobile?: boolean;
     center?: boolean;
     classNames?: string[];
+    onSelect?: (id: string, item: navItem) => void;
+    onChange?: (id: string, item: navItem) => void;
 }
 
-export interface NavProps extends NavRailProps { }
+export interface NavProps extends NavRailProps {}
 
 export const NavRail = ({
     children,
-    InitialMenuOpen = true,
-    pos = "left",
+    initialMenuOpen = true,
+    position = "left",
     allowSizeChange = true,
     bigButton,
     selectedId,
     initialSelected,
     autoUpdateSelected = true,
-    dontHideOnMobile = false,
+    hideOnMobile = true,
     items = [],
-    className = "",
     classNames = [],
     center = false,
+    onSelect,
+    onChange,
     ...props
 }: NavRailProps) => {
-    const [menuOpen, setMenuOpen] = useState(InitialMenuOpen);
+    const [menuOpen, setMenuOpen] = useState(initialMenuOpen);
 
     const [internalSelected, setInternalSelected] = useState<string>(
         initialSelected || (items.length > 0 ? items[0].id : "")
@@ -52,34 +53,33 @@ export const NavRail = ({
         if (autoUpdateSelected) {
             setInternalSelected(item.id);
         }
-        if (item.onClick) {
-            item.onClick(item);
-        }
+        item.onClick?.(item);
+        onSelect?.(item.id, item);
+        onChange?.(item.id, item);
     };
 
+    const { beerClassName, restProps } = splitBeerProps(props);
+
     const navClasses = [
-        !dontHideOnMobile ? "m l" : "",
-        pos,
+        hideOnMobile ? "m l" : "",
+        position,
         "scroll",
         menuOpen ? "max" : "",
-        className,
         center ? "center-align" : "",
-        [...classNames]
-    ].filter(Boolean).join(" ");
-
-    const itemClasses = [
-        // gang idk waarom dit hier is
-    ].filter(Boolean).join(" ");
-
+        beerClassName,
+        ...classNames,
+    ]
+        .filter(Boolean)
+        .join(" ");
 
     return (
-        <nav className={navClasses} {...props}>
-
+        <nav className={navClasses} {...restProps}>
             {children}
 
             <header>
                 {allowSizeChange && (
                     <button
+                        type="button"
                         className="extra circle transparent"
                         onClick={() => setMenuOpen(!menuOpen)}
                     >
@@ -88,11 +88,13 @@ export const NavRail = ({
                 )}
                 {bigButton && (
                     <button
+                        type="button"
                         className="extend square round"
                         onClick={() => handleItemClick(bigButton)}
                     >
-                        <i>{bigButton.icon}</i>
-                        <span>{bigButton.text}</span>
+                        {bigButton.icon && <i>{bigButton.icon}</i>}
+                        {bigButton.text && <span>{bigButton.text}</span>}
+                        {bigButton.badge}
                     </button>
                 )}
             </header>
@@ -100,14 +102,15 @@ export const NavRail = ({
             {items.map((v) => {
                 const isActive = activeId === v.id;
                 return (
-                    <a
+                    <NavItemAnchor
                         key={v.id}
-                        onClick={() => handleItemClick(v)}
-                        className={isActive ? "active " + itemClasses : itemClasses}
+                        item={v}
+                        onActivate={handleItemClick}
+                        className={isActive ? "active" : undefined}
                     >
-                        <i>{v.icon}</i>
-                        <div>{v.text}</div>
-                    </a>
+                        {v.icon && <i>{v.icon}</i>}
+                        {v.text && <div>{v.text}</div>}
+                    </NavItemAnchor>
                 );
             })}
         </nav>

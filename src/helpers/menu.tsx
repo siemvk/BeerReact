@@ -1,15 +1,18 @@
-import React, { ElementType } from "react";
+import React from "react";
 import TextAndIcon from "./textAndIcon";
-import { pos } from "../types";
+import { sharedBeerCSSProps, splitBeerProps } from "../beerSharedProps";
 
-export type menuHelperProps = {
-    menuData: menuItem[],
-    docked?: boolean,
-    fullscreen?: boolean,
-    open?: boolean,
-    noWrap?: boolean,
-    positions?: pos
-};
+export type MenuPosition = "left" | "right" | "top" | "bottom";
+
+export type menuHelperProps = Omit<React.HTMLAttributes<HTMLMenuElement>, keyof sharedBeerCSSProps> &
+    Omit<sharedBeerCSSProps, "position"> & {
+        menuData: menuItem[];
+        docked?: boolean;
+        fullscreen?: boolean;
+        open?: boolean;
+        noWrap?: boolean;
+        position?: MenuPosition;
+    };
 
 export const menuHelper = ({
     fullscreen,
@@ -17,51 +20,63 @@ export const menuHelper = ({
     menuData,
     noWrap,
     open,
-    positions
+    position,
+    active,
+    wrap,
+    ...props
 }: menuHelperProps) => {
     if (fullscreen && docked) {
-        return <p>Invalid menu</p>
+        return <p>Invalid menu</p>;
     }
-    // lets do le css/class gen
-    let extraClasses = "";
-    if (fullscreen) {
-        extraClasses = extraClasses + " max "
-    } else if (docked) {
-        extraClasses = extraClasses + " min "
-    }
-    if (noWrap) {
-        extraClasses = extraClasses += " no-wrap "
-    }
-    if (open) {
-        extraClasses = extraClasses += "active"
-    }
+
+    const { beerClassName, restProps } = splitBeerProps({
+        ...props,
+        position,
+        active: active ?? open,
+        wrap: wrap ?? (noWrap ? false : undefined),
+    });
+
+    const classes = [
+        fullscreen ? "max" : docked ? "min" : undefined,
+        beerClassName,
+    ]
+        .filter(Boolean)
+        .join(" ") || undefined;
+
     return (
-        // <menu className={`left no-wrap${extraClasses}`}>
-        <menu className={`${extraClasses} ${positions}`}>
+        <menu className={classes} {...restProps}>
             {menuData.map((v, i) => {
+                const key =
+                    typeof v.content === "string" || typeof v.content === "number"
+                        ? v.content
+                        : i;
                 return (
-                    <li key={v.content || i} className={v.selected ? "active" : undefined} onClick={v.onClick}>
+                    <li
+                        key={key}
+                        className={v.selected ? "active" : undefined}
+                        onClick={v.onClick}
+                    >
                         <TextAndIcon icon={v.icon}>
                             {v.content}
                             {v.subMenu && menuHelper({ menuData: v.subMenu, fullscreen, docked })}
                         </TextAndIcon>
                     </li>
-                )
+                );
             })}
         </menu>
-    )
+    );
+};
 
-};
 export const divider: menuItem = {
-    content: <hr />
+    content: <hr />,
 };
+
 export default menuHelper;
 
-
 export type menuItem = {
-    content: string | any,
-    icon?: string,
-    selected?: boolean,
-    onClick?: React.MouseEventHandler<HTMLLIElement>,
-    subMenu?: menuItem[]
-}
+    content: string | any;
+    icon?: string;
+    selected?: boolean;
+    onClick?: React.MouseEventHandler<HTMLLIElement>;
+    subMenu?: menuItem[];
+};

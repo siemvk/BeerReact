@@ -1,37 +1,40 @@
 import React, { type HTMLAttributes } from "react";
-import { Flex } from "../Navs/Flex/Flex"
-import { classNames } from "../classNames";
+import { sharedBeerCSSProps, splitBeerProps } from "../beerSharedProps";
 
-export interface StyledIconProps extends HTMLAttributes<HTMLElement> {
+export interface StyledIconProps
+    extends Omit<HTMLAttributes<HTMLElement>, keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
     icon: string;
     fill?: boolean;
-    shape?: "square" | "round" | "square round";
 }
 
 export function StyledIcon({
     icon,
-    className = "",
     fill = true,
     shape = "square",
     ...props
 }: StyledIconProps) {
+    const { beerClassName, restProps } = splitBeerProps({
+        ...props,
+        shape,
+    });
     const classNamesNav = [
         "center-align",
         "primary-container",
         "small-padding",
         "min",
-        shape,
-        className,
-    ].join(" ");
-    const iconClassNames = [
-        "extra",
-        fill ? "fill" : "",
-    ].join(" ");
+        beerClassName,
+    ]
+        .filter(Boolean)
+        .join(" ");
+
+    const iconClassNames = ["extra", fill ? "fill" : undefined]
+        .filter(Boolean)
+        .join(" ");
+
     return (
-        <nav className={classNamesNav} {...props}>
-            <i className={iconClassNames}>
-                {icon}
-            </i>
+        <nav className={classNamesNav} {...restProps}>
+            <i className={iconClassNames}>{icon}</i>
         </nav>
     );
 }

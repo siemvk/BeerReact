@@ -1,37 +1,39 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Progress } from "./Progress";
-import { sb_size } from "../types";
 
-const meta: Meta = {
+const meta: Meta<typeof Progress> = {
     title: "M3/Progress",
     component: Progress,
-    // Auto-generates a documentation page with your TS props
     tags: ["autodocs"],
     argTypes: {
         indeterminate: {
-            type: "boolean",
-            description: "Moet de waarde afleesbaar zijn",
+            control: "boolean",
+            description: "Wordt automatisch afgeleid van value (true als value ontbreekt)",
         },
         wavy: {
-            type: "boolean",
-            description: "wavy"
+            control: "boolean",
+            description: "Wavy progress stijl",
         },
         circle: {
-            type: "boolean",
-            description: "moet rond zijn?"
+            control: "boolean",
+            description: "Circulaire progress indicator (default: false)",
         },
     },
 };
 
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
     args: {
-        children: "checkbox",
-        value: "30",
-        max: "100",
-        indeterminate: true,
-        circle: true
-    }
+        value: 30,
+        max: 100,
+        circle: true,
+    },
+};
+
+export const IndeterminateLine: Story = {
+    args: {
+        wavy: true,
+    },
 };

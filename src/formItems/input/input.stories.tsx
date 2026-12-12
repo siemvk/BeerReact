@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Input } from "./input";
-import { sb_size } from "../../types";
+import { sb_size } from "../../storybookTypes";
 
 const meta: Meta = {
     title: "M3/FormItems/Input",

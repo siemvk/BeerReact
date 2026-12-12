@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import React from "react";
 import { List } from "./List";
-import { sb_space } from "../types";
 import { Button } from "../Button/Button";
 
 const meta: Meta<typeof List> = {
@@ -13,7 +12,10 @@ const meta: Meta<typeof List> = {
             control: "boolean",
             description: "Adds border styling to list items",
         },
-        space: sb_space,
+        space: {
+            control: "select",
+            options: [undefined, "no", "tiny", "small", "medium", "large", "extra"],
+        },
     },
 };
 

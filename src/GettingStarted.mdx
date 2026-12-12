@@ -1,0 +1,42 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Getting Started" />
+
+# BeerReact
+
+BeerReact wraps [BeerCSS](https://www.beercss.com/) Material 3 styling in typed React components with `ref` forwarding and global helper props (`sharedBeerCSSProps`).
+
+## Setup
+
+Wrap your application in `BeerProviders` to enable `useBeerTheme()`, stacked dialogs (`useDialog()`), and multi-toast notifications (`useToast()`):
+
+```tsx
+import { BeerProviders } from "@siemsiem/beerreact";
+import "@siemsiem/beerreact/style.css";
+
+export default function App() {
+  return (
+    <BeerProviders initialMode="auto">
+      <YourApp />
+    </BeerProviders>
+  );
+}
+```
+
+## Global Helpers (`sharedBeerCSSProps`)
+
+All components accept shared BeerCSS helper props directly:
+
+* **Spacing:** `padding`, `margin` (`true | "no" | "tiny" | "small" | "medium" | "large" | "left" | "right" | "top" | "bottom" | "horizontal" | "vertical"`)
+* **Layout:** `direction` (`"row" | "column"`), `wrap`, `align`, `position`, `positioning` (`"absolute" | "fixed"`), `width` (`"auto" | "responsive" | "small" | "medium" | "large"`), `height`, `displayOn` (`"s" | "m" | "l"`)
+* **Surfaces & Effects:** `background`, `textColor`, `borderColor`, `border`, `round`, `shape`, `elevate`, `shadow`, `blur`, `opacity`, `ripple`, `wave`, `zoom`
+* **Grid spans:** `gridSmall`, `gridMedium`, `gridLarge` (`1`–`12`), or `s`, `m`, `l` on `GridItem` & `GridCard`
+
+## Key Primitives
+
+* **`<Box as="..." />`** — Polymorphic layout primitive for any HTML tag with full `sharedBeerCSSProps`.
+* **`<Grid>` / `<Grid.Item>` / `<GridCard>`** — 12-column responsive grid.
+* **`<Text variant="h1..h6 | p" size="small | medium | large" color="primary" bold />`** — Semantic typography.
+* **`<Table border stripes stickyHeader maxHeight={200}>`** — Data tables with automatic `.scroll` wrapper and solid header background.
+* **`<Menu anchor={<Button />} open={open} onClose={() => setOpen(false)}>`** — Declarative menu with `<Menu.Item>` and `<Menu.Divider>`.
+* **`<Slider value={[min, max]} onChange={([min, max]) => ...} />`** — Single and dual-thumb range sliders.

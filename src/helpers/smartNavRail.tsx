@@ -1,27 +1,20 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React from "react";
 import { NavRail, NavProps } from "../Navs/NavRail/NavRail";
 
-
 export interface AutoNavRailProps extends React.HTMLAttributes<HTMLElement> {
-    navConfig: NavProps
+    navConfig: NavProps;
 }
 
+export const AutoNavRail = ({ navConfig, children }: AutoNavRailProps) => {
+    const isLeftOrOther = navConfig.position !== "right";
 
-export const AutoNavRail = ({
-    navConfig,
-    children,
-}: AutoNavRailProps) => {
-    const [isLeftOrOther, setIsLeftOrOther] = useState(navConfig.pos !== "right");
-    useMemo(() => {
-        setIsLeftOrOther(navConfig.pos !== "right")
-    }, [navConfig])
-    return <>
-        {isLeftOrOther && <NavRail {...navConfig}></NavRail>}
-        {children}
-        {!isLeftOrOther && <NavRail {...navConfig}></NavRail>}
-
-
-    </>
+    return (
+        <>
+            {isLeftOrOther && <NavRail {...navConfig} />}
+            {children}
+            {!isLeftOrOther && <NavRail {...navConfig} />}
+        </>
+    );
 };
 
 export default AutoNavRail;

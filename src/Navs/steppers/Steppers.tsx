@@ -1,5 +1,5 @@
 import React, { HTMLAttributes } from "react";
-import { align } from "../../types";
+import { sharedBeerCSSProps, splitBeerProps } from "../../beerSharedProps";
 
 export type navItem = {
     icon?: string;
@@ -7,44 +7,53 @@ export type navItem = {
     onClick?: (arg0: navItem) => void;
 };
 
-export interface SteppersProps extends Omit<HTMLAttributes<HTMLElement>, "onChange" | "onSelect"> {
+export interface SteppersProps
+    extends Omit<HTMLAttributes<HTMLElement>, "onChange" | "onSelect" | keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
     selectedId?: number;
     items: navItem[];
     hideOnMobile?: boolean;
-    align?: align | "default";
     onSelect?: (index: number) => void;
     onChange?: (index: number) => void;
 }
 
 export const Steppers = ({
-    children,
     selectedId = 0,
     items = [],
-    className = "",
     hideOnMobile = false,
     align,
     onSelect,
     onChange,
     ...props
 }: SteppersProps) => {
-    const navClass = `${hideOnMobile ? "m l" : ""} ${className}`.trim();
+    const { beerClassName, restProps } = splitBeerProps({
+        ...props,
+        align,
+    });
+
+    const navClass = [hideOnMobile ? "m l" : "", beerClassName]
+        .filter(Boolean)
+        .join(" ");
+
+    const isCenter =
+        align === "center" || (Array.isArray(align) && align.includes("center"));
 
     return (
-        <nav className={navClass || undefined} {...props}>
+        <nav className={navClass || undefined} {...restProps}>
             {items.map((v, index) => {
                 const isDone = index < selectedId;
                 const isDisabled = index > selectedId;
-                const isCenter = align === "center-align";
 
                 const button = (
                     <button
                         key={index}
+                        type="button"
                         className="circle small"
                         disabled={isDisabled}
                         onClick={() => {
-                            if (v.onClick) v.onClick(v);
-                            if (onSelect) onSelect(index);
-                            if (onChange) onChange(index);
+                            v.onClick?.(v);
+                            onSelect?.(index);
+                            onChange?.(index);
                         }}
                     >
                         {isDone ? <i>{v.icon || "done"}</i> : v.icon ? <i>{v.icon}</i> : index + 1}

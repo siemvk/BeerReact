@@ -7,7 +7,7 @@ const meta: Meta<typeof NavBar> = {
     component: NavBar,
     tags: ["autodocs"],
     argTypes: {
-        pos: {
+        position: {
             control: "select",
             options: ["bottom", "top"],
             description: "Position of the navigation bar (bottom or top)",
@@ -24,9 +24,9 @@ const meta: Meta<typeof NavBar> = {
             control: "boolean",
             description: "Automatically update active tab when clicked",
         },
-        dontHideOnBigScreen: {
+        hideOnBigScreen: {
             control: "boolean",
-            description: "Don't hide bottom nav on larger screens",
+            description: "Hide bottom nav on larger screens",
         },
         bigButton: {
             description: "Optional prominent action button rendered at the top/front",
@@ -73,10 +73,10 @@ const sampleItems = [
 
 export const Default: Story = {
     args: {
-        pos: "bottom",
+        position: "bottom",
         initialSelected: "home",
         autoUpdateSelected: true,
         items: sampleItems,
-        dontHideOnBigScreen: true
+        hideOnBigScreen: false
     },
 };

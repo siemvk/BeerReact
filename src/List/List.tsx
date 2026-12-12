@@ -1,24 +1,22 @@
 import React from "react";
-import { space } from "../types";
+import { sharedBeerCSSProps, splitBeerProps } from "../beerSharedProps";
 
-export interface ListProps extends React.HTMLAttributes<HTMLUListElement> {
+export interface ListProps
+    extends Omit<React.HTMLAttributes<HTMLUListElement>, keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
     border?: boolean;
-    space?: space;
 }
 
-export const List = ({
-    children,
-    border = true,
-    space,
-    className = "",
-    ...props
-}: ListProps) => {
-    const borderClass = border ? "border" : "";
-    const spaceClass = space || "";
-    const classes = ["list", borderClass, spaceClass, className].filter(Boolean).join(" ");
+export const List = ({ children, border = true, ...props }: ListProps) => {
+    const { beerClassName, restProps } = splitBeerProps({
+        ...props,
+        border,
+    });
+
+    const classes = ["list", beerClassName].filter(Boolean).join(" ");
 
     return (
-        <ul className={classes} {...props}>
+        <ul className={classes} {...restProps}>
             {children}
         </ul>
     );

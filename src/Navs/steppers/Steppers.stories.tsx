@@ -38,7 +38,7 @@ export const HorizontalLabels: Story = {
 export const CenteredLabels: Story = {
     args: {
         selectedId: 1,
-        align: "center-align",
+        align: "center",
         items: [
             { text: "Previous" },
             { text: "Current" },

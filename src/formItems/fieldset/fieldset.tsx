@@ -1,22 +1,24 @@
 import React from "react";
-import { size } from "../../types";
+import { sharedBeerCSSProps, splitBeerProps } from "../../beerSharedProps";
 
-
-export interface FieldsetProps extends Omit<React.InputHTMLAttributes<HTMLFieldSetElement>, "size"> {
-    legend?: string
+export interface FieldsetProps
+    extends Omit<React.FieldsetHTMLAttributes<HTMLFieldSetElement>, keyof sharedBeerCSSProps>,
+        sharedBeerCSSProps {
+    legend?: string;
 }
 
-export const Fieldset = ({
-    legend,
-    children,
-    ...props
-}: FieldsetProps) => {
-    return <fieldset {...props}>
-        <legend>{legend}</legend>
-        <nav className="vertical">
-            {children}
-        </nav>
-    </fieldset>
-};
+export const Fieldset = React.forwardRef<HTMLFieldSetElement, FieldsetProps>(function Fieldset(
+    { legend, children, ...props },
+    ref
+) {
+    const { beerClassName, restProps } = splitBeerProps(props);
+
+    return (
+        <fieldset ref={ref} className={beerClassName} {...restProps}>
+            <legend>{legend}</legend>
+            <nav className="vertical">{children}</nav>
+        </fieldset>
+    );
+});
 
 export default Fieldset;

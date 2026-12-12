@@ -1,27 +1,43 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Slider } from "./slider";
-import { sb_size } from "../../types";
+import React, { useState } from "react";
+import { Slider, type SingleSliderProps } from "./slider";
+import { sb_size } from "../../storybookTypes";
 
-const meta: Meta = {
+const meta: Meta<SingleSliderProps> = {
     title: "M3/FormItems/Slider",
     component: Slider,
-    // Auto-generates a documentation page with your TS props
     tags: ["autodocs"],
     argTypes: {
         size: sb_size,
-        vertical: { type: "boolean", description: "spreekt voor zich" },
+        vertical: { control: "boolean", description: "Verticale slider" },
         icon: {
-            type: "string",
-            description: "Icon"
-        }
+            control: "text",
+            description: "Icon",
+        },
     },
 };
 
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<typeof meta>;
 
-export const Filled: Story = {
+export const Default: Story = {
     args: {
-        children: "checkbox",
+        defaultValue: 40,
+        min: 0,
+        max: 100,
+    },
+};
+
+export const DualThumbRange: Story = {
+    render: () => {
+        const [range, setRange] = useState<[number, number]>([25, 75]);
+        return (
+            <Slider
+                value={range}
+                min={0}
+                max={100}
+                onChange={setRange}
+            />
+        );
     },
 };

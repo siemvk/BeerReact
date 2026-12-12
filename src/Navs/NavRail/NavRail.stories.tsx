@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import React from "react";
 import { NavRail } from "./NavRail";
-import { sb_pos } from "../../types";
+import { sb_pos } from "../../storybookTypes";
 
 const meta: Meta<typeof NavRail> = {
     title: "M3/Nav/NavRail",
     component: NavRail,
     tags: ["autodocs"],
     argTypes: {
-        pos: sb_pos,
-        InitialMenuOpen: {
+        position: sb_pos,
+        initialMenuOpen: {
             control: "boolean",
             description: "Starts with the navigation rail expanded",
         },
@@ -51,8 +51,8 @@ type Story = StoryObj<typeof NavRail>;
 
 export const Default: Story = {
     args: {
-        pos: "left",
-        InitialMenuOpen: true,
+        position: "left",
+        initialMenuOpen: true,
         allowSizeChange: true,
         initialSelected: "home",
         autoUpdateSelected: true,
@@ -90,8 +90,8 @@ export const Default: Story = {
 
 export const Centered: Story = {
     args: {
-        pos: "left",
-        InitialMenuOpen: true,
+        position: "left",
+        initialMenuOpen: true,
         allowSizeChange: false,
         initialSelected: "home",
         autoUpdateSelected: true,

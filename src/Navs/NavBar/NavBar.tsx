@@ -1,37 +1,37 @@
-import React, { HTMLAttributes, useState, useMemo } from "react";
-import { pos } from "../../types";
+import React, { HTMLAttributes, useState } from "react";
+import { sharedBeerCSSProps, splitBeerProps } from "../../beerSharedProps";
+import { NavItemAnchor, type navItem } from "../NavItemLink";
 
-export type navItem = {
-    icon: string;
-    text: string;
-    onClick?: (arg0: navItem) => void;
-    id: string;
-};
+export type { navItem };
 
-export interface NavBarProps extends HTMLAttributes<HTMLElement> {
-    pos?: "bottom" | "top";
+export interface NavBarProps
+    extends Omit<HTMLAttributes<HTMLElement>, "onChange" | "onSelect" | keyof sharedBeerCSSProps>,
+        Omit<sharedBeerCSSProps, "position"> {
+    position?: "bottom" | "top";
     selectedId?: string;
     bigButton?: navItem;
     items: navItem[];
     initialSelected?: string;
     autoUpdateSelected?: boolean;
-    dontHideOnBigScreen?: boolean;
+    hideOnBigScreen?: boolean;
     spread?: boolean;
     classNames?: string[];
+    onSelect?: (id: string, item: navItem) => void;
+    onChange?: (id: string, item: navItem) => void;
 }
 
 export const NavBar = ({
-    children,
-    pos = "bottom",
+    position = "bottom",
     bigButton,
     selectedId,
     initialSelected,
     autoUpdateSelected = true,
-    dontHideOnBigScreen: dontHideOnBottomBigScreen,
+    hideOnBigScreen = true,
     items = [],
-    className = "",
     spread = false,
     classNames = [],
+    onSelect,
+    onChange,
     ...props
 }: NavBarProps) => {
     const [internalSelected, setInternalSelected] = useState<string>(
@@ -44,47 +44,51 @@ export const NavBar = ({
         if (autoUpdateSelected) {
             setInternalSelected(item.id);
         }
-        if (item.onClick) {
-            item.onClick(item);
-        }
+        item.onClick?.(item);
+        onSelect?.(item.id, item);
+        onChange?.(item.id, item);
     };
-    const itemClasses = [
-        spread ? "max" : ""
-    ].filter(Boolean).join(" ");
+
+    const { beerClassName, restProps } = splitBeerProps(props);
+
+    const itemClasses = [spread ? "max" : ""].filter(Boolean).join(" ");
 
     const navClasses = [
-        !dontHideOnBottomBigScreen ? "s" : "",
-        pos,
+        hideOnBigScreen ? "s" : "",
+        position,
         "scroll",
-        // "max",
-        className,
-        [...classNames]
-    ].filter(Boolean).join(" ");
+        beerClassName,
+        ...classNames,
+    ]
+        .filter(Boolean)
+        .join(" ");
 
     return (
-        <nav className={navClasses} {...props}>
-
+        <nav className={navClasses} {...restProps}>
             {bigButton && (
                 <button
+                    type="button"
                     className="extend square round"
                     onClick={() => handleItemClick(bigButton)}
                 >
-                    <i>{bigButton.icon}</i>
-                    <span>{bigButton.text}</span>
+                    {bigButton.icon && <i>{bigButton.icon}</i>}
+                    {bigButton.text && <span>{bigButton.text}</span>}
+                    {bigButton.badge}
                 </button>
             )}
 
             {items.map((v) => {
                 const isActive = activeId === v.id;
                 return (
-                    <a
+                    <NavItemAnchor
                         key={v.id}
-                        onClick={() => handleItemClick(v)}
-                        className={isActive ? "active " + itemClasses : itemClasses}
+                        item={v}
+                        onActivate={handleItemClick}
+                        className={[isActive ? "active" : "", itemClasses].filter(Boolean).join(" ")}
                     >
-                        <i>{v.icon}</i>
-                        <div>{v.text}</div>
-                    </a>
+                        {v.icon && <i>{v.icon}</i>}
+                        {v.text && <div>{v.text}</div>}
+                    </NavItemAnchor>
                 );
             })}
         </nav>

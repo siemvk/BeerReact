@@ -1,73 +1,75 @@
 import React, { ButtonHTMLAttributes } from "react";
-import { rounding, size } from "../types";
+import { size } from "../types";
+import { sharedBeerCSSProps, splitBeerProps } from "../beerSharedProps";
 import TextAndIcon from "../helpers/textAndIcon";
 import Tooltip, { TooltipProps } from "../helpers/tooltip";
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  icon?: string,
-  size?: size,
-  FAB?: boolean,
-  shape?: "circle" | "square",
-  rounding?: rounding,
-  variant?: "primary" | "transparent" | "link" | "chip",
-  ripple?: "ripple" | "slow-ripple" | "fast-ripple",
-  active?: boolean
-  responsive?: boolean,
-  vertical?: boolean,
-  extendedFAB?: boolean,
-  buttonTooltip?: React.ReactElement<TooltipProps, typeof Tooltip>;
+export interface ButtonProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof sharedBeerCSSProps>,
+    sharedBeerCSSProps {
+  icon?: string;
+  size?: size;
+  fab?: boolean;
+  extendedFab?: boolean;
+  variant?: "primary" | "transparent" | "link" | "chip" | "fab" | "extended-fab";
+  responsive?: boolean;
+  vertical?: boolean;
+  tooltip?: React.ReactElement<TooltipProps, typeof Tooltip>;
 }
 
-export const Button = ({
-  children,
-  icon,
-  size,
-  FAB,
-  shape,
-  rounding,
-  responsive,
-  variant,
-  extendedFAB,
-  ripple,
-  active,
-  vertical = false,
-  buttonTooltip: buttonTooltip,
-  ...props
-}: ButtonProps) => {
-  let extraArgs = ""
-  let formsString = ""
-  if (responsive) {
-    extraArgs = extraArgs + " responsive "
-  }
-  if (active) {
-    extraArgs = extraArgs + " active "
-  }
-  if (extendedFAB) {
-    extraArgs = extraArgs + " extend "
-  }
-  if (vertical) {
-    extraArgs = extraArgs + " vertical "
-  }
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    children,
+    icon,
+    size,
+    fab,
+    extendedFab,
+    responsive,
+    variant,
+    vertical = false,
+    tooltip,
+    beerSize,
+    direction,
+    flexDirection,
+    ...props
+  },
+  ref
+) {
+  const isExtendedFab = Boolean(extendedFab || variant === "extended-fab");
+  const isFab = Boolean(fab || isExtendedFab || variant === "fab");
+  const variantClass =
+    variant && variant !== "fab" && variant !== "extended-fab" ? variant : undefined;
 
-  if (FAB) {
+  const { beerClassName, restProps } = splitBeerProps({
+    ...props,
+    beerSize: beerSize ?? (isFab ? "extra" : size),
+    direction: direction ?? flexDirection ?? (vertical ? "vertical" : undefined),
+  });
+
+  const classes =
+    [
+      responsive ? "responsive" : undefined,
+      isExtendedFab ? "extend" : undefined,
+      variantClass,
+      beerClassName,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  if (isFab) {
     return (
-      <button className={`${size} extra ${ripple} ${formsString} ${extraArgs} ${shape} ${rounding} ${variant}`} {...props}>
-        <i>
-          {icon}
-        </i>
-        {extendedFAB && <span>
-          {children}
-        </span>}
-        {buttonTooltip}
-      </button >
-    )
-  } else {
-    return (
-      <button className={`${size} ${formsString} ${ripple} ${extraArgs} ${shape} ${rounding} ${variant}`} {...props}>
-        {buttonTooltip}
-        <TextAndIcon icon={icon}>{children}
-        </TextAndIcon>
-      </button >
+      <button ref={ref} className={classes} {...restProps}>
+        <i>{icon}</i>
+        {isExtendedFab && <span>{children}</span>}
+        {tooltip}
+      </button>
     );
   }
-};
+
+  return (
+    <button ref={ref} className={classes} {...restProps}>
+      {tooltip}
+      <TextAndIcon icon={icon}>{children}</TextAndIcon>
+    </button>
+  );
+});
